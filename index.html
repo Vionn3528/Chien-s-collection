@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Chien’s collection" />
+  <title>Chien’s collection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-mist: #eceef1;
+      --card-white: rgba(255, 255, 255, 0.9);
+      --card-cream: #f7f4ef;
+      --ink-dark: #3f434a;
+      --ink-mid: #6d737d;
+      --ink-soft: #969ca6;
+      --mist-primary: #6f7580;
+      --mist-primary-hover: #5b6069;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-mist);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-card {
+      background: var(--card-white);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 6px 20px rgba(63, 67, 74, 0.045);
+    }
+
+    .cream-card {
+      background: linear-gradient(145deg, #faf8f4 0%, #f3efe8 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 20px rgba(63, 67, 74, 0.04);
+    }
+
+    .pill-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .pill-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .btn-mist {
+      background-color: var(--mist-primary);
+      color: #fff;
+      transition: all 0.2s ease;
+    }
+    .btn-mist:hover {
+      background-color: var(--mist-primary-hover);
+      transform: translateY(-1px);
+    }
+    .btn-mist:active {
+      transform: scale(0.95);
+    }
+
+    .modal-backdrop {
+      background: rgba(63, 67, 74, 0.35);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .miffy-btn {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .miffy-btn.hop {
+      transform: translateY(-4px) scale(1.08) rotate(-3deg);
+    }
+    .miffy-btn.wiggle {
+      animation: miffyWiggle 0.55s ease-in-out;
+    }
+    @keyframes miffyWiggle {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-9deg) translateY(-3px) scale(1.06); }
+      40% { transform: rotate(9deg) translateY(-5px) scale(1.08); }
+      60% { transform: rotate(-6deg) translateY(-2px) scale(1.04); }
+      80% { transform: rotate(5deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes recoveredPulse {
+      0% { box-shadow: 0 6px 20px rgba(63, 67, 74, 0.04); transform: scale(1); }
+      45% { box-shadow: 0 8px 26px rgba(84, 112, 94, 0.18), 0 0 0 2px rgba(84, 112, 94, 0.14); transform: scale(1.015); }
+      100% { box-shadow: 0 6px 20px rgba(63, 67, 74, 0.04); transform: scale(1); }
+    }
+    .recovered-pulse {
+      animation: recoveredPulse 0.75s ease-out;
+    }
+
+    .sparkle-breath {
+      display: inline-block;
+      animation: sparkleBreath 2.6s ease-in-out infinite;
+    }
+    @keyframes sparkleBreath {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .float-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      font-size: 13px;
+      color: #f0a6b3;
+      animation: heartRise 0.85s ease-out forwards;
+      user-select: none;
+    }
+    .float-heart.is-star {
+      font-size: 15px;
+      color: #9e907c;
+      animation: starRise 1.0s ease-out forwards;
+    }
+    .float-heart.is-zzz {
+      font-size: 14px;
+      color: #6f7580;
+      animation: zzzRise 1.05s ease-out forwards;
+    }
+    @keyframes heartRise {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.65); }
+      25% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--hx, 0px)), -36px) scale(1.18); }
+    }
+    @keyframes starRise {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.55) rotate(-18deg); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--hx, 0px)), -44px) scale(1.22) rotate(22deg); }
+    }
+    @keyframes zzzRise {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+      25% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--hx, 0px)), -42px) scale(1.12); }
+    }
+
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      line-height: 40px;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: center;
+    }
+
+    .swipe-item-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+    .swipe-actions {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+      background: #8c8f96;
+      border-radius: 18px;
+    }
+    .swipe-delete-btn {
+      width: 76px;
+      border: none;
+      background: #8c8f96;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .swipe-delete-btn:active {
+      background: #6f7580;
+    }
+    .swipe-card-content {
+      position: relative;
+      z-index: 2;
+      background: #f8f7f5;
+      transition: transform 0.22s ease;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .swipe-card-content.swiping {
+      transition: none;
+    }
+
+    #scrollTopBtn {
+      position: fixed;
+      right: 16px;
+      bottom: 22px;
+      z-index: 40;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #scrollTopBtn.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.92);
+    }
+
+    #toastTip {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(12px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #toastTip.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <div class="app-shell max-w-lg mx-auto px-3.5 pt-3.5 pb-10">
+
+    <!-- Top Brand Card -->
+    <div class="cream-card rounded-3xl px-4 py-3 flex items-center gap-3.5 mb-2.5">
+      <button type="button" id="miffyLogoBtn" onclick="interactMiffy(event)" title="點一下米菲互動（連點有彩蛋）" aria-label="米菲互動" class="miffy-btn w-14 h-14 rounded-2xl bg-white/90 border border-[#e5e2dc] flex items-center justify-center shrink-0 shadow-sm cursor-pointer">
+        <span id="miffyLogoSvg"></span>
+      </button>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <div id="badgeTitle" class="text-[15.5px] font-bold text-[#3f434a] truncate">Chien’s collection</div>
+          <button onclick="openTitleModal()" title="編輯名稱" aria-label="編輯名稱" class="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[#8d929b] hover:text-[#3f434a] hover:bg-white/80 transition">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="badgeSubtitleRow" class="text-xs text-[#8d929b] truncate flex items-center gap-1 mt-0.5">
+          <span id="badgeSubtitle" class="truncate">這裡是你的可愛玩具清單 ♡</span>
+          <span class="sparkle-breath text-[#b3a99c] shrink-0" aria-hidden="true">✦</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Single-Row Utility Bar (All Icon-Only, Monochrome) -->
+    <div class="flex items-center justify-center gap-2 mb-2.5">
+      <button onclick="openItemModal()" title="新增收藏" aria-label="新增收藏" class="btn-mist w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+      <button onclick="openCategoryModal()" title="管理分類" aria-label="管理分類" class="glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-[#5c626b] hover:bg-white transition">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+          <line x1="7" y1="7" x2="7.01" y2="7"></line>
+        </svg>
+      </button>
+      <label title="匯入備份" aria-label="匯入備份" class="glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-[#5c626b] hover:bg-white transition cursor-pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <input type="file" id="importBackupFile" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+      </label>
+      <button onclick="exportBackup()" title="匯出備份" aria-label="匯出備份" class="glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-[#5c626b] hover:bg-white transition">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </button>
+      <button onclick="toggleFavoriteFilter()" id="topFavBtn" title="我的最愛" aria-label="我的最愛" class="glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-[#5c626b] hover:bg-white transition"></button>
+      <button onclick="openShortcutModal()" title="主畫面捷徑" aria-label="主畫面捷徑" class="glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-[#5c626b] hover:bg-white transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+          <path d="M9.5 20v-6h5v6"></path>
+        </svg>
+      </button>
+      <button type="button" id="timeTagBadge" onclick="toggleDayNight()" title="切換白天／夜晚" aria-label="切換白天／夜晚" class="glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-[#5c626b] hover:bg-white transition"></button>
+    </div>
+
+    <!-- Collapsible Main Summary Card -->
+    <div class="glass-card rounded-[24px] mb-2" style="padding: 13px 16px;">
+      <button type="button" onclick="toggleSummaryCollapse()" class="w-full flex items-center justify-between text-left">
+        <span id="summaryLabel" class="text-xs font-medium text-[#7b818c]">錢包已貢獻（累計購入＋運費）</span>
+        <span id="summaryChevron" class="inline-flex items-center text-[#969ca6] transition-transform duration-200">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </span>
+      </button>
+      <div id="summaryCardBody" class="mt-2">
+        <div class="flex items-start justify-between gap-2">
+          <div id="totalSpentEl" class="text-[28px] font-bold text-[#3f434a] tracking-tight leading-none">$0</div>
+          <div id="netSpentPill" class="rounded-full bg-[#eef0f3] border border-[#dfe3e8] px-3 py-1 text-xs font-semibold text-[#5b6069] whitespace-nowrap">
+            實際支出 $0
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-[#969ca6] mt-2 gap-2">
+          <span id="shippingTotalEl" class="font-medium text-[#7b818c] whitespace-nowrap">運費支出 $0</span>
+          <span id="profitLossEl" class="font-semibold whitespace-nowrap">已回血損益 $0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Dual Metric Cards -->
+    <div class="grid grid-cols-2 gap-2 mb-2">
+      <div class="glass-card rounded-[22px] px-3.5 py-2.5">
+        <button type="button" onclick="toggleDualCollapse()" class="w-full flex items-center justify-between text-xs font-medium text-[#7b818c]">
+          <span>收藏總數</span>
+          <span class="dual-chevron inline-flex items-center text-[#969ca6] transition-transform duration-200">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </button>
+        <div class="dual-metric-body mt-1.5">
+          <div id="totalCountEl" class="text-[26px] font-bold text-[#636973] leading-none">0</div>
+          <div class="text-xs text-[#969ca6] mt-1">件可愛在身邊 ♡</div>
+        </div>
+      </div>
+      <div id="recoveredMetricCard" class="cream-card rounded-[22px] px-3.5 py-2.5 transition">
+        <button type="button" onclick="toggleDualCollapse()" class="w-full flex items-center justify-between text-xs font-medium text-[#8a8072]">
+          <span>已回血金額</span>
+          <span class="dual-chevron inline-flex items-center text-[#9e9487] transition-transform duration-200">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </button>
+        <div class="dual-metric-body mt-1.5">
+          <div id="totalRecoveredEl" class="text-[26px] font-bold text-[#7f7465] leading-none">$0</div>
+          <div id="forSaleCountEl" class="text-xs text-[#9e9487] mt-1">待售中 0 件</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Category Spending Statistics Card -->
+    <div class="glass-card rounded-[22px] px-3.5 py-2.5 mb-3">
+      <button type="button" onclick="toggleStatsCollapse()" class="w-full flex items-center justify-between text-left">
+        <div class="flex items-center gap-2">
+          <span class="text-[13px] font-bold text-[#4e535c]">各類別花費統計</span>
+          <span id="statsSummaryHint" class="text-xs text-[#969ca6]"></span>
+        </div>
+        <span id="statsChevron" class="inline-flex items-center text-[#7b818c] transition-transform duration-200">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </span>
+      </button>
+      <div id="categoryStatsBody" class="mt-2 space-y-2">
+        <div id="categoryStatsContainer" class="space-y-1.5">
+          <div class="text-xs text-[#9aa0aa] py-2 text-center">尚未新增收藏，新增後會自動統計各類別金額</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Tabs (full-width aligned with search bar) -->
+    <div id="tabsAnchor" class="glass-card rounded-full p-1 flex items-center gap-1 mb-2 w-full">
+      <button onclick="setMainTab('all')" data-tab="all" class="main-tab-btn flex-1 whitespace-nowrap rounded-full py-2 px-2 text-[13px] font-semibold transition">
+        全部收藏
+      </button>
+      <button onclick="setMainTab('for_sale')" data-tab="for_sale" class="main-tab-btn flex-1 whitespace-nowrap rounded-full py-2 px-2 text-[13px] font-semibold transition">
+        待售出
+      </button>
+      <button onclick="setMainTab('sold')" data-tab="sold" class="main-tab-btn flex-1 whitespace-nowrap rounded-full py-2 px-2 text-[13px] font-semibold transition">
+        已回血
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="glass-card rounded-full px-4 py-2 mb-2 flex items-center gap-2">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7c828d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="search" id="searchInput" oninput="onSearchInput()" placeholder="搜尋名稱、分類或備註..." class="w-full bg-transparent text-[13px] text-[#3f434a] outline-none placeholder:text-[#9aa0aa]" />
+      <button id="clearSearchBtn" onclick="clearSearch()" class="hidden text-xs text-[#969ca6] hover:text-[#5c626b]">清除</button>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pill-scroll mb-3 pb-0.5" id="categoryFilterBar"></div>
+
+    <!-- List Header & Sort -->
+    <div id="listHeader" class="flex items-center justify-between px-1 mb-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs font-bold text-[#4e535c]">收藏清單</span>
+        <span id="filteredCountBadge" class="text-[11px] font-semibold bg-white/80 border border-[#e1e4e8] text-[#6d737d] rounded-full px-2 py-0.5">0</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleAllMonths()" id="toggleMonthsBtn" class="text-[11px] font-medium text-[#6d737d] bg-white/70 hover:bg-white border border-[#e2e5ea] rounded-full px-2.5 py-0.5 transition">
+          全部收合
+        </button>
+        <button onclick="cycleSort()" id="sortBtn" class="text-[11px] font-medium text-[#6d737d] bg-white/70 hover:bg-white border border-[#e2e5ea] rounded-full px-2.5 py-0.5 transition">
+          日期新到舊 ↓
+        </button>
+      </div>
+    </div>
+
+    <!-- Grouped Items Container -->
+    <div id="itemsList" class="space-y-2.5"></div>
+  </div>
+
+  <!-- Toast tip -->
+  <div id="toastTip" class="bg-[#4a4f57] text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg"></div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button type="button" id="scrollTopBtn" onclick="scrollToTabs()" title="回到上方" aria-label="回到上方" class="is-hidden w-10 h-10 rounded-full bg-[#4a4f57] text-white shadow-lg flex items-center justify-center hover:bg-[#3a3e45] active:scale-95">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+  </button>
+
+  <!-- Quick Preview / Action Modal -->
+  <div id="quickModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop p-3.5 sm:p-4">
+    <div class="bg-[#fbfaf8] w-full max-w-sm rounded-[26px] p-4 shadow-2xl border border-white">
+      <div class="flex items-start justify-between gap-2 mb-2.5">
+        <div class="min-w-0">
+          <div id="quickTitle" class="text-[15px] font-bold text-[#3f434a] truncate"></div>
+          <div id="quickMeta" class="text-[11px] text-[#8d929b] mt-0.5"></div>
+        </div>
+        <button onclick="closeQuickModal()" class="w-7 h-7 rounded-full bg-[#eef0f3] text-[#6d737d] flex items-center justify-center text-xs shrink-0">✕</button>
+      </div>
+      <div id="quickPrices" class="bg-white rounded-2xl p-3 border border-[#eaecef] text-xs text-[#5c626b] space-y-1 mb-2.5"></div>
+      <div id="quickNoteBox" class="bg-[#f5f4f1] rounded-2xl px-3 py-2.5 text-xs text-[#5c626b] mb-3 whitespace-pre-wrap"></div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="quickCycleStatus()" class="bg-[#eef0f3] hover:bg-[#e3e6ea] text-[#4e535c] text-xs font-semibold py-2.5 rounded-full transition">切換狀態</button>
+        <button type="button" onclick="quickDuplicate()" class="bg-[#eef0f3] hover:bg-[#e3e6ea] text-[#4e535c] text-xs font-semibold py-2.5 rounded-full transition">快速複製</button>
+        <button type="button" onclick="quickOpenEdit()" class="btn-mist text-xs font-semibold py-2.5 rounded-full">編輯明細</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Item Modal -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center modal-backdrop pt-5 sm:pt-4 px-3.5 sm:p-4">
+    <div id="itemModalSheet" class="bg-[#fbfaf8] w-full sm:max-w-md rounded-[28px] p-4 sm:p-5 max-h-[82vh] overflow-y-auto shadow-2xl border border-white">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="itemModalTitle" class="text-base font-bold text-[#3f434a]">新增收藏</h2>
+        <button onclick="closeItemModal()" class="w-8 h-8 rounded-full bg-[#eef0f3] text-[#6d737d] flex items-center justify-center text-sm hover:bg-[#e3e6ea]">✕</button>
+      </div>
+
+      <form id="itemForm" class="space-y-2.5" onsubmit="saveItem(event)">
+        <input type="hidden" id="editItemId" />
+
+        <div class="flex items-center gap-3 bg-white rounded-2xl p-2.5 border border-[#eaecef]">
+          <div id="imagePreviewBox" class="w-14 h-14 rounded-xl bg-[#f4f5f7] border border-[#e7eaee] flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div class="flex-1 min-w-0 flex items-center gap-3">
+            <label class="cursor-pointer bg-[#eef0f3] hover:bg-[#e3e6ea] text-[#4e535c] text-xs font-semibold px-3.5 py-2 rounded-full transition">
+              上傳照片
+              <input type="file" id="itemImageFile" accept="image/*" class="hidden" onchange="handleImageFile(event)" />
+            </label>
+            <button type="button" onclick="clearImage()" class="text-xs text-[#969ca6] hover:text-[#6d737d]">清除</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#5c626b] mb-1">玩具名稱</label>
+          <input type="text" id="itemName" required placeholder="例如：Miffy 絨毛吊飾、Dinotaeng 公仔" class="w-full bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2 text-sm outline-none focus:border-[#7d838e]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-[#5c626b] mb-1">購入日期</label>
+            <input type="date" id="itemDate" required class="w-full min-w-0 h-[40px] bg-white border border-[#e4e7ec] rounded-2xl px-3 text-xs text-center outline-none focus:border-[#7d838e]" />
+          </div>
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-[#5c626b] mb-1">分類</label>
+            <select id="itemCategory" onchange="toggleCustomCategory(this.value)" class="w-full min-w-0 h-[40px] bg-white border border-[#e4e7ec] rounded-2xl px-3 text-xs outline-none focus:border-[#7d838e]"></select>
+          </div>
+        </div>
+
+        <div id="customCategoryWrap" class="hidden">
+          <input type="text" id="customCategoryInput" placeholder="輸入分類名稱（例如：公仔、吊飾、盲盒）" class="w-full bg-white border border-[#cfd4dc] rounded-2xl px-3.5 py-2 text-xs outline-none focus:border-[#6f7580]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-[#5c626b] mb-1">原價</label>
+            <input type="number" id="itemPrice" min="0" step="1" required placeholder="0" class="w-full min-w-0 bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2 text-sm outline-none focus:border-[#7d838e]" />
+          </div>
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-[#5c626b] mb-1">數量</label>
+            <input type="number" id="itemQty" min="1" step="1" value="1" required class="w-full min-w-0 bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2 text-sm outline-none focus:border-[#7d838e]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-[#5c626b] mb-1">成交價</label>
+            <input type="number" id="itemSoldPrice" min="0" step="1" placeholder="未填寫則預設依購入總額" class="w-full min-w-0 bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2 text-sm outline-none focus:border-[#7d838e]" />
+          </div>
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-[#5c626b] mb-1">運費</label>
+            <input type="number" id="itemShipping" min="0" step="1" placeholder="0" class="w-full min-w-0 bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2 text-sm outline-none focus:border-[#7d838e]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-[#5c626b] mb-1">狀態</label>
+            <select id="itemStatus" class="w-full min-w-0 h-[40px] bg-white border border-[#e4e7ec] rounded-2xl px-3 text-xs outline-none focus:border-[#7d838e]">
+              <option value="collected">收藏中</option>
+              <option value="for_sale">待售出</option>
+              <option value="sold">已回血</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-[#5c626b] mb-1">狀況</label>
+            <select id="itemCondition" class="w-full min-w-0 h-[40px] bg-white border border-[#e4e7ec] rounded-2xl px-3 text-xs outline-none focus:border-[#7d838e]">
+              <option value="displayed">已拆擺</option>
+              <option value="unopened">未拆擺</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#5c626b] mb-1">備註</label>
+          <input type="text" id="itemNote" placeholder="例如：盒況良好、購入店家、買家暱稱" class="w-full bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2 text-xs outline-none focus:border-[#7d838e]" />
+        </div>
+
+        <div class="flex items-center gap-2 pt-1.5">
+          <button type="button" id="duplicateModalBtn" onclick="duplicateCurrentItem()" class="hidden px-4 py-2.5 rounded-full text-xs font-semibold text-[#5c626b] bg-[#eef0f3] hover:bg-[#e3e6ea] transition">複製</button>
+          <button type="submit" class="btn-mist flex-1 py-2.5 rounded-full text-sm font-semibold shadow-sm">儲存收藏</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Title Modal -->
+  <div id="titleModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="bg-[#fbfaf8] w-full max-w-sm rounded-[28px] p-5 shadow-2xl border border-white">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-[#3f434a]">編輯介面名稱</h2>
+        <button onclick="closeTitleModal()" class="w-8 h-8 rounded-full bg-[#eef0f3] text-[#6d737d] flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#5c626b] mb-1">主標題</label>
+          <input type="text" id="inputMainTitle" class="w-full bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2.5 text-sm outline-none focus:border-[#7d838e]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#5c626b] mb-1">副標題</label>
+          <input type="text" id="inputMainSubtitle" class="w-full bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2.5 text-sm outline-none focus:border-[#7d838e]" />
+        </div>
+        <button onclick="saveTitles()" class="btn-mist w-full py-2.5 rounded-full text-sm font-semibold mt-1">儲存名稱</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Manager Modal -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="bg-[#fbfaf8] w-full max-w-sm rounded-[28px] p-5 max-h-[85vh] overflow-y-auto shadow-2xl border border-white">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-[#3f434a]">管理分類</h2>
+        <button onclick="closeCategoryModal()" class="w-8 h-8 rounded-full bg-[#eef0f3] text-[#6d737d] flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        <input type="text" id="newCategoryInput" placeholder="新增分類名稱..." class="flex-1 bg-white border border-[#e4e7ec] rounded-2xl px-3.5 py-2 text-xs outline-none focus:border-[#7d838e]" />
+        <button onclick="addCategoryFromManager()" class="btn-mist px-4 py-2 rounded-2xl text-xs font-semibold shrink-0">新增</button>
+      </div>
+
+      <div id="categoryManagerList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Home Screen Shortcut Modal -->
+  <div id="shortcutModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="bg-[#fbfaf8] w-full max-w-sm rounded-[28px] p-5 shadow-2xl border border-white">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-bold text-[#3f434a]">加入主畫面捷徑</h2>
+        <button onclick="closeShortcutModal()" class="w-8 h-8 rounded-full bg-[#eef0f3] text-[#6d737d] flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-[#5c626b] leading-relaxed">
+        <div class="bg-white rounded-2xl p-3.5 border border-[#eaecef]">
+          <div class="font-bold text-[#3f434a] mb-1">iPhone / iPad（Safari）</div>
+          <div>點下方「分享」圖示 → 往下滑選「加入主畫面」→ 按右上角「新增」。</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-[#eaecef]">
+          <div class="font-bold text-[#3f434a] mb-1">Android（Chrome）</div>
+          <div>點右上角「⋮」→ 選「加到主畫面」或「安裝應用程式」。</div>
+        </div>
+        <div class="text-[11px] text-[#969ca6]">提醒：資料存在瀏覽器本機，建議定期用「匯出」留一份 JSON。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_ITEMS = 'chien_collection_items_v7';
+    const STORAGE_KEY_SETTINGS = 'chien_collection_settings_v7';
+    const STORAGE_KEY_CATS = 'chien_collection_cats_v7';
+
+    function safeParse(raw, fallback) {
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function loadWithFallback(newKey, legacyKeys, fallback) {
+      const rawNew = localStorage.getItem(newKey);
+      if (rawNew !== null) return safeParse(rawNew, fallback);
+      for (const k of legacyKeys) {
+        const rawOld = localStorage.getItem(k);
+        if (rawOld !== null) return safeParse(rawOld, fallback);
+      }
+      return fallback;
+    }
+
+    const loadedItems = loadWithFallback(STORAGE_KEY_ITEMS, ['chien_collection_items_v6', 'chien_collection_items_v5', 'chien_collection_items_v3'], []);
+    const loadedCats = loadWithFallback(STORAGE_KEY_CATS, ['chien_collection_cats_v6', 'chien_collection_cats_v5', 'chien_collection_cats_v4'], []);
+    const loadedSettings = loadWithFallback(STORAGE_KEY_SETTINGS, ['chien_collection_settings_v6', 'chien_collection_settings_v5', 'chien_collection_settings_v3'], {});
+
+    let items = Array.isArray(loadedItems) ? loadedItems : [];
+    let categories = Array.isArray(loadedCats) ? loadedCats : [];
+    let settings = {
+      title: 'Chien’s collection',
+      subtitle: '這裡是你的可愛玩具清單 ♡',
+      timeMode: 'day',
+      statsCollapsed: false,
+      dualCollapsed: false,
+      summaryCollapsed: false,
+      collapsedMonths: {},
+      ...(loadedSettings && typeof loadedSettings === 'object' ? loadedSettings : {})
+    };
+    if (settings.timeMode !== 'night') settings.timeMode = 'day';
+    if (!settings.collapsedMonths || typeof settings.collapsedMonths !== 'object') settings.collapsedMonths = {};
+
+    let currentTab = 'all';
+    let prevTabBeforeFav = 'all';
+    let currentCategory = 'ALL';
+    let sortMode = 'date_desc';
+    let tempImageData = '';
+    let openSwipeId = null;
+    let miffyBlinkTimer = null;
+    let miffyTapTimes = [];
+    let quickItemId = null;
+    let toastTimer = null;
+    let suppressNextClick = false;
+
+    const MIFFY_PLACEHOLDER_SVG = `
+      <svg width="24" height="28" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 33C17 16 18 4 24 4C30 4 30 16 29 31" stroke="#8a909a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+        <path d="M42 33C47 16 46 4 40 4C34 4 34 16 35 31" stroke="#8a909a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+        <ellipse cx="32" cy="49" rx="22" ry="19" fill="#fff" stroke="#8a909a" stroke-width="3.2"/>
+        <circle cx="23.5" cy="47.5" r="2.2" fill="#8a909a"/>
+        <circle cx="40.5" cy="47.5" r="2.2" fill="#8a909a"/>
+        <path d="M29.2 53L34.8 57M34.8 53L29.2 57" stroke="#8a909a" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const HEART_OUTLINE_SVG = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+      </svg>
+    `;
+
+    const HEART_SOLID_SVG = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+      </svg>
+    `;
+
+    const SUN_LINE_SVG = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <line x1="12" y1="2" x2="12" y2="5"></line>
+        <line x1="12" y1="19" x2="12" y2="22"></line>
+        <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+        <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+        <line x1="2" y1="12" x2="5" y2="12"></line>
+        <line x1="19" y1="12" x2="22" y2="12"></line>
+        <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+        <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+      </svg>
+    `;
+
+    const MOON_LINE_SVG = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    `;
+
+    function showToast(msg) {
+      const el = document.getElementById('toastTip');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function isNightTime() {
+      return settings.timeMode === 'night';
+    }
+
+    function renderMiffyLogo(isBlinking = false) {
+      const night = isNightTime();
+      let eyesSvg;
+      if (night) {
+        eyesSvg = `
+          <path d="M20.5 47.5C22.2 49.6 25.3 49.6 27 47.5" stroke="#3f434a" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <path d="M37 47.5C38.7 49.6 41.8 49.6 43.5 47.5" stroke="#3f434a" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        `;
+      } else if (isBlinking) {
+        eyesSvg = `
+          <circle cx="23.5" cy="47.5" r="2.2" fill="#3f434a"/>
+          <path d="M37 47.5C38.7 49.6 41.8 49.6 43.5 47.5" stroke="#3f434a" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        `;
+      } else {
+        eyesSvg = `
+          <circle cx="23.5" cy="47.5" r="2.2" fill="#3f434a"/>
+          <circle cx="40.5" cy="47.5" r="2.2" fill="#3f434a"/>
+        `;
+      }
+
+      document.getElementById('miffyLogoSvg').innerHTML = `
+        <svg width="40" height="45" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="${night ? '夜晚閉眼米菲' : '白天睜眼米菲'}">
+          <path d="M22 33C17 16 18 4 24 4C30 4 30 16 29 31" stroke="#3f434a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff"/>
+          <path d="M42 33C47 16 46 4 40 4C34 4 34 16 35 31" stroke="#3f434a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff"/>
+          <ellipse cx="32" cy="49" rx="22" ry="19" fill="${night ? '#f6f5f2' : '#ffffff'}" stroke="#3f434a" stroke-width="3.2"/>
+          ${eyesSvg}
+          <path d="M29.2 53L34.8 57M34.8 53L29.2 57" stroke="#3f434a" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      `;
+
+      const badge = document.getElementById('timeTagBadge');
+      badge.innerHTML = night ? MOON_LINE_SVG : SUN_LINE_SVG;
+      badge.className = night
+        ? 'glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center bg-[#4a4f57] text-white border-[#4a4f57] shadow-sm transition'
+        : 'glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-[#5c626b] hover:bg-white transition';
+    }
+
+    function spawnFloat(x, y, mode = 'heart') {
+      const count = mode === 'star' ? 2 : (mode === 'zzz' ? 2 : 3);
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'float-heart' + (mode === 'zzz' ? ' is-zzz' : mode === 'star' ? ' is-star' : '');
+        el.textContent = mode === 'zzz' ? '💤' : mode === 'star' ? '✦' : '♡';
+        const offsetX = (i - (count - 1) / 2) * 18 + (Math.random() * 8 - 4);
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty('--hx', `${offsetX}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), mode === 'zzz' ? 1100 : 950);
+      }
+    }
+
+    function interactMiffy() {
+      const btn = document.getElementById('miffyLogoBtn');
+      const now = Date.now();
+      miffyTapTimes = miffyTapTimes.filter(t => now - t < 1200);
+      miffyTapTimes.push(now);
+
+      const isCombo = miffyTapTimes.length >= 3;
+      const rect = btn.getBoundingClientRect();
+      const night = isNightTime();
+
+      if (isCombo) {
+        miffyTapTimes = [];
+        btn.classList.remove('hop', 'wiggle');
+        void btn.offsetWidth;
+        btn.classList.add('wiggle');
+        setTimeout(() => btn.classList.remove('wiggle'), 580);
+        spawnFloat(rect.left + rect.width / 2, rect.top + 4, 'star');
+        return;
+      }
+
+      btn.classList.remove('hop', 'wiggle');
+      void btn.offsetWidth;
+      btn.classList.add('hop');
+      setTimeout(() => btn.classList.remove('hop'), 260);
+
+      if (!night) {
+        if (miffyBlinkTimer) clearTimeout(miffyBlinkTimer);
+        renderMiffyLogo(true);
+        miffyBlinkTimer = setTimeout(() => {
+          renderMiffyLogo(false);
+          miffyBlinkTimer = null;
+        }, 220);
+      }
+
+      spawnFloat(rect.left + rect.width / 2, rect.top + 4, night ? 'zzz' : 'heart');
+    }
+
+    function toggleDayNight() {
+      if (miffyBlinkTimer) {
+        clearTimeout(miffyBlinkTimer);
+        miffyBlinkTimer = null;
+      }
+      settings.timeMode = isNightTime() ? 'day' : 'night';
+      saveStorage();
+      renderMiffyLogo();
+    }
+
+    function toggleSummaryCollapse() {
+      settings.summaryCollapsed = !settings.summaryCollapsed;
+      saveStorage();
+      applyCollapseUI();
+    }
+
+    function toggleDualCollapse() {
+      settings.dualCollapsed = !settings.dualCollapsed;
+      saveStorage();
+      applyCollapseUI();
+    }
+
+    function toggleStatsCollapse() {
+      settings.statsCollapsed = !settings.statsCollapsed;
+      saveStorage();
+      applyCollapseUI();
+    }
+
+    function applyCollapseUI() {
+      const summaryCollapsed = !!settings.summaryCollapsed;
+      document.getElementById('summaryCardBody').classList.toggle('hidden', summaryCollapsed);
+      document.getElementById('summaryChevron').style.transform = summaryCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+
+      const dualCollapsed = !!settings.dualCollapsed;
+      document.querySelectorAll('.dual-metric-body').forEach(el => el.classList.toggle('hidden', dualCollapsed));
+      document.querySelectorAll('.dual-chevron').forEach(el => {
+        el.style.transform = dualCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+      });
+
+      const statsCollapsed = !!settings.statsCollapsed;
+      document.getElementById('categoryStatsBody').classList.toggle('hidden', statsCollapsed);
+      document.getElementById('statsChevron').style.transform = statsCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
+        localStorage.setItem(STORAGE_KEY_CATS, JSON.stringify(categories));
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch {}
+    }
+
+    function formatCurrency(num) {
+      const n = Number(num || 0);
+      const sign = n < 0 ? '-' : '';
+      return sign + '$' + Math.abs(n).toLocaleString('zh-TW');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getShipping(item) {
+      return Number(item.shipping) || 0;
+    }
+
+    function getCostTotal(item) {
+      return (Number(item.price) || 0) * (Number(item.qty) || 1) + getShipping(item);
+    }
+
+    function getRecoveredAmount(item) {
+      if (item.status !== 'sold') return 0;
+      if (item.soldPrice !== null && item.soldPrice !== undefined && item.soldPrice !== '') {
+        return Number(item.soldPrice) || 0;
+      }
+      return (Number(item.price) || 0) * (Number(item.qty) || 1);
+    }
+
+    function getMonthKey(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return '未填日期';
+      const match = dateStr.match(/^(\d{4})-(\d{2})/);
+      if (match) return `${match[1]}-${match[2]}`;
+      return '未填日期';
+    }
+
+    function renderTitles() {
+      document.getElementById('badgeTitle').textContent = settings.title;
+      document.getElementById('badgeSubtitle').textContent = settings.subtitle;
+      document.title = settings.title;
+      renderMiffyLogo();
+    }
+
+    function syncTopFavButton() {
+      const btn = document.getElementById('topFavBtn');
+      if (!btn) return;
+      const active = currentTab === 'favorite';
+      btn.innerHTML = active ? HEART_SOLID_SVG : HEART_OUTLINE_SVG;
+      btn.className = active
+        ? 'glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center bg-[#4a4f57] text-white border-[#4a4f57] shadow-sm transition'
+        : 'glass-card w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-[#5c626b] hover:bg-white transition';
+    }
+
+    function toggleFavoriteFilter() {
+      if (currentTab === 'favorite') {
+        setMainTab(prevTabBeforeFav || 'all');
+      } else {
+        prevTabBeforeFav = currentTab;
+        setMainTab('favorite');
+      }
+    }
+
+    function pulseRecoveredCard() {
+      const card = document.getElementById('recoveredMetricCard');
+      if (!card) return;
+      card.classList.remove('recovered-pulse');
+      void card.offsetWidth;
+      card.classList.add('recovered-pulse');
+    }
+
+    function setMainTab(tab) {
+      const changedToSold = tab === 'sold' && currentTab !== 'sold';
+      currentTab = tab;
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'main-tab-btn flex-1 whitespace-nowrap rounded-full py-2 px-2 text-[13px] font-semibold transition bg-white text-[#3f434a] shadow-sm'
+          : 'main-tab-btn flex-1 whitespace-nowrap rounded-full py-2 px-2 text-[13px] font-medium transition text-[#7f8590] hover:text-[#4e535c]';
+      });
+      syncTopFavButton();
+      renderAll();
+      if (changedToSold) pulseRecoveredCard();
+    }
+
+    function setCategoryFilter(cat) {
+      currentCategory = cat;
+      renderAll();
+    }
+
+    function cycleSort() {
+      const modes = ['date_desc', 'date_asc', 'price_desc'];
+      const labels = {
+        date_desc: '日期新到舊 ↓',
+        date_asc: '日期舊到新 ↑',
+        price_desc: '金額高到低 ↓'
+      };
+      sortMode = modes[(modes.indexOf(sortMode) + 1) % modes.length];
+      document.getElementById('sortBtn').textContent = labels[sortMode];
+      renderItems();
+    }
+
+    function onSearchInput() {
+      renderItems();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderItems();
+    }
+
+    function scrollToTabs() {
+      const el = document.getElementById('tabsAnchor');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMonthGroup(monthKey) {
+      settings.collapsedMonths[monthKey] = !settings.collapsedMonths[monthKey];
+      saveStorage();
+      renderItems();
+    }
+
+    function toggleAllMonths() {
+      const filtered = getFilteredItems();
+      const keys = [...new Set(filtered.map(i => getMonthKey(i.date)))];
+      if (keys.length === 0) return;
+      const anyExpanded = keys.some(k => !settings.collapsedMonths[k]);
+      keys.forEach(k => {
+        settings.collapsedMonths[k] = anyExpanded;
+      });
+      saveStorage();
+      renderItems();
+    }
+
+    function closeAllSwipes(exceptId = null) {
+      document.querySelectorAll('.swipe-card-content').forEach(el => {
+        if (el.dataset.id !== exceptId) {
+          el.style.transform = 'translateX(0px)';
+        }
+      });
+      if (!exceptId) openSwipeId = null;
+    }
+
+    function deleteItemDirect(id) {
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      items = items.filter(i => i.id !== id);
+      openSwipeId = null;
+      saveStorage();
+      renderAll();
+      showToast('已刪除收藏');
+    }
+
+    function openQuickModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      quickItemId = id;
+      const costTotal = getCostTotal(item);
+      const recovered = getRecoveredAmount(item);
+      const diff = recovered - costTotal;
+      const condText = item.condition === 'unopened' ? '未拆擺' : '已拆擺';
+      const statusMap = { collected: '收藏中', for_sale: '待售出', sold: '已回血' };
+
+      document.getElementById('quickTitle').textContent = item.name || '未命名';
+      document.getElementById('quickMeta').textContent = `${item.date || '未填日期'} · ${item.category || '未分類'} · ${condText} · ${statusMap[item.status] || '收藏中'}`;
+
+      const priceLines = [
+        `<div class="flex justify-between"><span>原價 × 數量</span><span class="font-semibold text-[#3f434a]">${formatCurrency(item.price)} × ${item.qty || 1}</span></div>`,
+        `<div class="flex justify-between"><span>運費</span><span class="font-semibold text-[#3f434a]">${formatCurrency(getShipping(item))}</span></div>`,
+        `<div class="flex justify-between pt-1 border-t border-[#f0f1f3]"><span>購入總計</span><span class="font-bold text-[#3f434a]">${formatCurrency(costTotal)}</span></div>`
+      ];
+      if (item.status === 'sold') {
+        priceLines.push(
+          `<div class="flex justify-between"><span>成交／損益</span><span class="font-bold ${diff >= 0 ? 'text-[#54705e]' : 'text-[#b85a5a]'}">${formatCurrency(recovered)}（${diff >= 0 ? '+' : ''}${formatCurrency(diff)}）</span></div>`
+        );
+      }
+      document.getElementById('quickPrices').innerHTML = priceLines.join('');
+
+      const noteBox = document.getElementById('quickNoteBox');
+      noteBox.textContent = item.note ? `備註：${item.note}` : '目前沒有備註';
+
+      const modal = document.getElementById('quickModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuickModal() {
+      const modal = document.getElementById('quickModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      quickItemId = null;
+    }
+
+    function quickCycleStatus() {
+      if (!quickItemId) return;
+      cycleStatus(quickItemId);
+      openQuickModal(quickItemId);
+    }
+
+    function quickDuplicate() {
+      if (!quickItemId) return;
+      const src = items.find(i => i.id === quickItemId);
+      if (!src) return;
+      const copy = {
+        ...src,
+        id: 'item_' + Date.now(),
+        name: src.name + '（複製）',
+        status: 'collected',
+        soldPrice: ''
+      };
+      items.unshift(copy);
+      saveStorage();
+      closeQuickModal();
+      renderAll();
+      showToast('已複製重複款');
+    }
+
+    function quickOpenEdit() {
+      const id = quickItemId;
+      closeQuickModal();
+      if (id) openItemModal(id);
+    }
+
+    function initSwipeHandlers() {
+      const maxReveal = 76;
+      document.querySelectorAll('.swipe-card-content').forEach(card => {
+        let startX = 0;
+        let startY = 0;
+        let currentX = 0;
+        let isDragging = false;
+        let isHorizontal = null;
+        let moved = false;
+        let longPressTimer = null;
+
+        const clearLongPress = () => {
+          if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+        };
+
+        card.addEventListener('touchstart', e => {
+          const id = card.dataset.id;
+          if (openSwipeId && openSwipeId !== id) {
+            closeAllSwipes(id);
+          }
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          currentX = (openSwipeId === id) ? -maxReveal : 0;
+          isDragging = true;
+          isHorizontal = null;
+          moved = false;
+          card.classList.add('swiping');
+
+          clearLongPress();
+          longPressTimer = setTimeout(() => {
+            if (!moved) {
+              suppressNextClick = true;
+              openQuickModal(id);
+            }
+          }, 450);
+        }, { passive: true });
+
+        card.addEventListener('touchmove', e => {
+          if (!isDragging) return;
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+
+          if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+            clearLongPress();
+          }
+
+          if (isHorizontal === null) {
+            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+              isHorizontal = Math.abs(dx) > Math.abs(dy);
+            } else {
+              return;
+            }
+          }
+          if (!isHorizontal) return;
+
+          moved = true;
+          let nextX = currentX + dx;
+          if (nextX > 0) nextX = 0;
+          if (nextX < -maxReveal) nextX = -maxReveal;
+          card.style.transform = `translateX(${nextX}px)`;
+        }, { passive: true });
+
+        card.addEventListener('touchend', () => {
+          clearLongPress();
+          if (!isDragging) return;
+          isDragging = false;
+          card.classList.remove('swiping');
+          if (!moved || !isHorizontal) return;
+
+          const match = card.style.transform.match(/-?\d+(\.\d+)?/);
+          const endX = match ? parseFloat(match[0]) : 0;
+          if (endX <= -maxReveal / 2) {
+            card.style.transform = `translateX(-${maxReveal}px)`;
+            openSwipeId = card.dataset.id;
+          } else {
+            card.style.transform = 'translateX(0px)';
+            if (openSwipeId === card.dataset.id) openSwipeId = null;
+          }
+        });
+
+        card.addEventListener('touchcancel', clearLongPress);
+      });
+    }
+
+    function handleCardBodyClick(id) {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
+      if (openSwipeId === id) {
+        closeAllSwipes();
+        return;
+      }
+      openItemModal(id);
+    }
+
+    function renderSummaryAndStats() {
+      const scopedItems = items.filter(item => {
+        if (currentTab === 'favorite' && !item.favorite) return false;
+        if (currentTab === 'for_sale' && item.status !== 'for_sale') return false;
+        if (currentTab === 'sold' && item.status !== 'sold') return false;
+        if (currentCategory !== 'ALL' && item.category !== currentCategory) return false;
+        return true;
+      });
+
+      let totalSpent = 0;
+      let totalShipping = 0;
+      let totalRecovered = 0;
+      let soldCostBasis = 0;
+      let totalQty = 0;
+      let forSaleQty = 0;
+      const catStats = {};
+
+      scopedItems.forEach(item => {
+        const lineTotal = getCostTotal(item);
+        const qty = Number(item.qty) || 1;
+        totalSpent += lineTotal;
+        totalShipping += getShipping(item);
+        totalQty += qty;
+
+        if (item.status === 'sold') {
+          totalRecovered += getRecoveredAmount(item);
+          soldCostBasis += lineTotal;
+        }
+        if (item.status === 'for_sale') forSaleQty += qty;
+
+        const cat = item.category || '未分類';
+        if (!catStats[cat]) catStats[cat] = { total: 0, qty: 0 };
+        catStats[cat].total += lineTotal;
+        catStats[cat].qty += qty;
+      });
+
+      const tabLabelMap = {
+        all: '錢包已貢獻（累計購入＋運費）',
+        favorite: '我的最愛 · 錢包已貢獻',
+        for_sale: '待售出 · 錢包已貢獻',
+        sold: '已回血 · 錢包已貢獻'
+      };
+      const labelPrefix = currentCategory !== 'ALL' ? `${currentCategory} · ` : '';
+      document.getElementById('summaryLabel').textContent = labelPrefix + tabLabelMap[currentTab];
+
+      const netSpent = totalSpent - totalRecovered;
+      const profitLoss = totalRecovered - soldCostBasis;
+
+      document.getElementById('totalSpentEl').textContent = formatCurrency(totalSpent);
+      document.getElementById('netSpentPill').textContent = `實際支出 ${formatCurrency(netSpent)}`;
+      document.getElementById('shippingTotalEl').textContent = `運費支出 ${formatCurrency(totalShipping)}`;
+      document.getElementById('totalCountEl').textContent = totalQty;
+      document.getElementById('totalRecoveredEl').textContent = formatCurrency(totalRecovered);
+      document.getElementById('forSaleCountEl').textContent = `待售中 ${forSaleQty} 件`;
+
+      const plEl = document.getElementById('profitLossEl');
+      if (profitLoss > 0) {
+        plEl.textContent = `已回血損益 +${formatCurrency(profitLoss)}`;
+        plEl.className = 'font-semibold whitespace-nowrap text-[#54705e]';
+      } else if (profitLoss < 0) {
+        plEl.textContent = `已回血損益 ${formatCurrency(profitLoss)}`;
+        plEl.className = 'font-semibold whitespace-nowrap text-[#b85a5a]';
+      } else {
+        plEl.textContent = '已回血損益 $0';
+        plEl.className = 'font-semibold whitespace-nowrap text-[#7f8590]';
+      }
+
+      const statsEl = document.getElementById('categoryStatsContainer');
+      const hintEl = document.getElementById('statsSummaryHint');
+      const entries = Object.entries(catStats).sort((a, b) => b[1].total - a[1].total);
+
+      if (entries.length === 0) {
+        hintEl.textContent = '0 分類';
+        statsEl.innerHTML = `<div class="text-xs text-[#9aa0aa] py-2 text-center">目前篩選下沒有收藏紀錄</div>`;
+        return;
+      }
+
+      hintEl.textContent = `${entries.length} 分類`;
+      statsEl.innerHTML = entries.map(([cat, data]) => {
+        const pct = totalSpent > 0 ? Math.round((data.total / totalSpent) * 100) : 0;
+        const isActive = currentCategory === cat;
+        return `
+          <button onclick="setCategoryFilter('${escapeHtml(cat)}')" class="w-full text-left rounded-xl px-3 py-2 transition border ${isActive ? 'bg-[#f0f2f5] border-[#cfd4dc]' : 'bg-white/65 border-transparent hover:bg-white'}">
+            <div class="flex items-center justify-between text-[13px] mb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-[#474c54]">${escapeHtml(cat)}</span>
+                <span class="text-xs text-[#969ca6]">${data.qty} 件</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-[#8a909a]">${pct}%</span>
+                <span class="font-bold text-[#3f434a]">${formatCurrency(data.total)}</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-[#e6e8ec] rounded-full overflow-hidden">
+              <div class="h-full bg-[#7c828d] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryPills() {
+      const bar = document.getElementById('categoryFilterBar');
+      const allCats = ['ALL', ...categories];
+      bar.innerHTML = allCats.map(cat => {
+        const isAll = cat === 'ALL';
+        const label = isAll ? '全部' : cat;
+        const active = currentCategory === cat;
+        return `
+          <button onclick="setCategoryFilter('${escapeHtml(cat)}')" class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition border ${
+            active
+              ? 'bg-[#6f7580] text-white border-[#6f7580] shadow-sm'
+              : 'bg-white/80 text-[#6d737d] border-[#e2e5ea] hover:bg-white'
+          }">
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredItems() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+
+      let list = items.filter(item => {
+        if (currentTab === 'favorite' && !item.favorite) return false;
+        if (currentTab === 'for_sale' && item.status !== 'for_sale') return false;
+        if (currentTab === 'sold' && item.status !== 'sold') return false;
+        if (currentCategory !== 'ALL' && item.category !== currentCategory) return false;
+        if (q) {
+          const condText = item.condition === 'unopened' ? '未拆擺' : '已拆擺';
+          const hay = `${item.name || ''} ${item.category || ''} ${item.note || ''} ${condText}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'date_desc') {
+        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      } else if (sortMode === 'date_asc') {
+        list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      } else if (sortMode === 'price_desc') {
+        list.sort((a, b) => getCostTotal(b) - getCostTotal(a));
+      }
+      return list;
+    }
+
+    function renderItems() {
+      const container = document.getElementById('itemsList');
+      const filtered = getFilteredItems();
+      const totalQtyAll = filtered.reduce((sum, i) => sum + (Number(i.qty) || 1), 0);
+      document.getElementById('filteredCountBadge').textContent = filtered.length === totalQtyAll ? `${filtered.length}` : `${filtered.length} 筆 · ${totalQtyAll} 件`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-[20px] p-6 text-center">
+            <div class="flex justify-center mb-2.5 opacity-70">${MIFFY_PLACEHOLDER_SVG}</div>
+            <div class="text-sm font-semibold text-[#5c626b]">目前沒有符合的收藏</div>
+            <p class="text-xs text-[#969ca6] mt-1">點左上角「＋」開始紀錄吧</p>
+          </div>
+        `;
+        return;
+      }
+
+      const groups = new Map();
+      filtered.forEach(item => {
+        const key = getMonthKey(item.date);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      });
+
+      const groupKeys = [...groups.keys()];
+      const anyExpanded = groupKeys.some(k => !settings.collapsedMonths[k]);
+      const toggleBtn = document.getElementById('toggleMonthsBtn');
+      if (toggleBtn) toggleBtn.textContent = anyExpanded ? '全部收合' : '全部展開';
+
+      const statusMeta = {
+        collected: { text: '收藏中', cls: 'bg-[#eef0f3] text-[#5c626b]' },
+        for_sale: { text: '待售出', cls: 'bg-[#f4ede2] text-[#9b7a52]' },
+        sold: { text: '已回血', cls: 'bg-[#e6eee9] text-[#54705e]' }
+      };
+
+      container.innerHTML = groupKeys.map(monthKey => {
+        const groupItems = groups.get(monthKey);
+        const isCollapsed = !!settings.collapsedMonths[monthKey];
+        const groupQty = groupItems.reduce((sum, i) => sum + (Number(i.qty) || 1), 0);
+        const groupTotal = groupItems.reduce((sum, i) => sum + getCostTotal(i), 0);
+
+        let monthSoldPillHtml = '';
+        if (currentTab === 'sold') {
+          const groupRecovered = groupItems.reduce((sum, i) => sum + getRecoveredAmount(i), 0);
+          const groupDiff = groupRecovered - groupTotal;
+          const diffCls = groupDiff > 0
+            ? 'bg-[#e6eee9] text-[#54705e]'
+            : groupDiff < 0
+              ? 'bg-[#f6eaea] text-[#b85a5a]'
+              : 'bg-[#eef0f3] text-[#6d737d]';
+          monthSoldPillHtml = `<span class="text-[10.5px] font-semibold rounded-full px-2 py-0.5 ${diffCls} shrink-0">損益 ${groupDiff >= 0 ? '+' : ''}${formatCurrency(groupDiff)}</span>`;
+        }
+
+        const cardsHtml = isCollapsed ? '' : groupItems.map(item => {
+          const st = statusMeta[item.status] || statusMeta.collected;
+          const costTotal = getCostTotal(item);
+          const recovered = getRecoveredAmount(item);
+          const diff = recovered - costTotal;
+          const isUnopened = item.condition === 'unopened';
+          const conditionText = isUnopened ? '未拆' : '已拆';
+          const conditionCls = isUnopened
+            ? 'bg-[#eef2f5] text-[#5e6e7d]'
+            : 'bg-[#f4f1ea] text-[#8a7c66]';
+
+          const imgHtml = item.image
+            ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
+            : MIFFY_PLACEHOLDER_SVG;
+
+          const soldMetaHtml = item.status === 'sold'
+            ? `<div class="text-[11.5px] font-medium ${diff >= 0 ? 'text-[#54705e]' : 'text-[#b85a5a]'} mt-1">成交 ${formatCurrency(recovered)} · 損益 ${diff >= 0 ? '+' : ''}${formatCurrency(diff)}</div>`
+            : '';
+
+          return `
+            <div class="swipe-item-wrap">
+              <div class="swipe-actions">
+                <button type="button" class="swipe-delete-btn" onclick="deleteItemDirect('${item.id}')">
+                  <span>刪除</span>
+                </button>
+              </div>
+              <div class="swipe-card-content glass-card rounded-[18px] px-3 py-2.5 flex items-center gap-2.5 transition hover:shadow-md" data-id="${item.id}">
+                <div class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer" onclick="handleCardBodyClick('${item.id}')">
+                  <div class="w-11 h-11 rounded-xl bg-[#f5f6f8] border border-[#eaedf1] flex items-center justify-center overflow-hidden shrink-0">
+                    ${imgHtml}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[15.5px] font-bold text-[#3f434a] truncate leading-tight">${escapeHtml(item.name)}</div>
+                    <div class="flex items-center gap-1 mt-1">
+                      <span class="text-[11px] font-semibold bg-[#f0f2f5] text-[#6d737d] rounded-full px-2 py-0.5 shrink-0">${escapeHtml(item.category || '未分類')}</span>
+                      <span class="text-[11px] font-semibold ${conditionCls} rounded-full px-2 py-0.5 shrink-0">${conditionText}</span>
+                    </div>
+                    ${soldMetaHtml}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="cycleStatus('${item.id}')" class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${st.cls}">
+                    ${st.text}
+                  </button>
+                  <button onclick="toggleFavorite('${item.id}', event)" title="我的最愛" aria-label="我的最愛" class="w-6 h-6 inline-flex items-center justify-center text-[15px] leading-none transition ${item.favorite ? 'text-[#e03e4b]' : 'text-[#c2c6cd] hover:text-[#e03e4b]'}">
+                    ${item.favorite ? '♥' : '♡'}
+                  </button>
+                  <div class="text-[15.5px] font-bold text-[#3f434a] min-w-[56px] text-right">${formatCurrency(costTotal)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-1.5">
+            <button type="button" onclick="toggleMonthGroup('${escapeHtml(monthKey)}')" class="w-full glass-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-flex items-center text-[#8a909a] transition-transform duration-200" style="transform: ${isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)'};">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+                <span class="text-[13px] font-bold text-[#3f434a]">${escapeHtml(monthKey)}</span>
+                <span class="text-[11px] font-medium text-[#8a909a]">${groupQty} 件</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${monthSoldPillHtml}
+                <span class="text-[13px] font-bold text-[#5b6069]">${formatCurrency(groupTotal)}</span>
+              </div>
+            </button>
+            ${isCollapsed ? '' : `<div class="space-y-1.5">${cardsHtml}</div>`}
+          </div>
+        `;
+      }).join('');
+
+      initSwipeHandlers();
+    }
+
+    function renderAll() {
+      renderTitles();
+      applyCollapseUI();
+      renderSummaryAndStats();
+      renderCategoryPills();
+      renderItems();
+    }
+
+    function duplicateCurrentItem() {
+      const id = document.getElementById('editItemId').value;
+      if (!id) return;
+      const src = items.find(i => i.id === id);
+      if (!src) return;
+      const copy = {
+        ...src,
+        id: 'item_' + Date.now(),
+        name: src.name + '（複製）',
+        status: 'collected',
+        soldPrice: ''
+      };
+      items.unshift(copy);
+      saveStorage();
+      renderAll();
+      openItemModal(copy.id);
+    }
+
+    function toggleFavorite(id, ev) {
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      const nextFav = !target.favorite;
+      target.favorite = nextFav;
+      saveStorage();
+      if (nextFav && ev && ev.currentTarget) {
+        const rect = ev.currentTarget.getBoundingClientRect();
+        spawnFloat(rect.left + rect.width / 2, rect.top + 2, 'heart');
+      }
+      renderAll();
+    }
+
+    function cycleStatus(id) {
+      const order = ['collected', 'for_sale', 'sold'];
+      const labels = { collected: '收藏中', for_sale: '待售出', sold: '已回血' };
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      const nextStatus = order[(order.indexOf(target.status) + 1) % order.length];
+      target.status = nextStatus;
+      saveStorage();
+      renderAll();
+      showToast(`已切換為「${labels[nextStatus]}」`);
+    }
+
+    function populateCategorySelect(selected) {
+      const sel = document.getElementById('itemCategory');
+      sel.innerHTML = [
+        ...categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`),
+        `<option value="__custom__">＋ 新增自訂分類...</option>`
+      ].join('');
+      const wrap = document.getElementById('customCategoryWrap');
+      if (categories.length === 0) {
+        sel.value = '__custom__';
+        wrap.classList.remove('hidden');
+      } else if (selected && categories.includes(selected)) {
+        sel.value = selected;
+        wrap.classList.add('hidden');
+      } else {
+        sel.value = categories[0];
+        wrap.classList.add('hidden');
+      }
+      document.getElementById('customCategoryInput').value = '';
+    }
+
+    function toggleCustomCategory(val) {
+      const wrap = document.getElementById('customCategoryWrap');
+      if (val === '__custom__') {
+        wrap.classList.remove('hidden');
+        document.getElementById('customCategoryInput').focus();
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function setPreviewImage(src) {
+      const box = document.getElementById('imagePreviewBox');
+      if (src) {
+        box.innerHTML = `<img src="${escapeHtml(src)}" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = MIFFY_PLACEHOLDER_SVG;
+      }
+    }
+
+    function compressImageFile(file, maxSize = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width >= height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        tempImageData = await compressImageFile(file);
+        setPreviewImage(tempImageData);
+      } catch {
+        alert('圖片處理失敗，請換一張照片試試');
+      }
+    }
+
+    function clearImage() {
+      tempImageData = '';
+      document.getElementById('itemImageFile').value = '';
+      setPreviewImage('');
+    }
+
+    function syncModalViewport() {
+      const modal = document.getElementById('itemModal');
+      const sheet = document.getElementById('itemModalSheet');
+      if (!modal || !sheet || modal.classList.contains('hidden')) return;
+      if (window.innerWidth >= 640) {
+        modal.style.height = '';
+        sheet.style.maxHeight = '';
+        return;
+      }
+      const vv = window.visualViewport;
+      const h = vv ? vv.height : window.innerHeight;
+      const topOffset = vv ? vv.offsetTop : 0;
+      modal.style.top = `${topOffset}px`;
+      modal.style.height = `${h}px`;
+      sheet.style.maxHeight = `${Math.max(260, h - 24)}px`;
+    }
+
+    function openItemModal(editId = '') {
+      const modal = document.getElementById('itemModal');
+      const sheet = document.getElementById('itemModalSheet');
+      const dupBtn = document.getElementById('duplicateModalBtn');
+      const titleEl = document.getElementById('itemModalTitle');
+      const today = new Date().toISOString().split('T')[0];
+
+      if (editId) {
+        const item = items.find(i => i.id === editId);
+        if (!item) return;
+        titleEl.textContent = '編輯收藏';
+        document.getElementById('editItemId').value = item.id;
+        document.getElementById('itemName').value = item.name || '';
+        document.getElementById('itemDate').value = item.date || today;
+        populateCategorySelect(item.category);
+        document.getElementById('itemPrice').value = item.price ?? 0;
+        document.getElementById('itemQty').value = item.qty ?? 1;
+        document.getElementById('itemSoldPrice').value = (item.soldPrice !== null && item.soldPrice !== undefined) ? item.soldPrice : '';
+        document.getElementById('itemShipping').value = (item.shipping !== null && item.shipping !== undefined) ? item.shipping : '';
+        document.getElementById('itemStatus').value = item.status || 'collected';
+        document.getElementById('itemCondition').value = item.condition || 'displayed';
+        document.getElementById('itemNote').value = item.note || '';
+        tempImageData = item.image || '';
+        setPreviewImage(tempImageData);
+        dupBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = '新增收藏';
+        document.getElementById('itemForm').reset();
+        document.getElementById('editItemId').value = '';
+        document.getElementById('itemDate').value = today;
+        document.getElementById('itemQty').value = 1;
+        document.getElementById('itemSoldPrice').value = '';
+        document.getElementById('itemShipping').value = '';
+        document.getElementById('itemCondition').value = 'displayed';
+        populateCategorySelect(categories[0]);
+        clearImage();
+        dupBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (sheet) sheet.scrollTop = 0;
+      syncModalViewport();
+    }
+
+    function closeItemModal() {
+      const modal = document.getElementById('itemModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modal.style.top = '';
+      modal.style.height = '';
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('editItemId').value;
+      const existing = id ? items.find(i => i.id === id) : null;
+      let category = document.getElementById('itemCategory').value;
+      if (category === '__custom__') {
+        const customName = document.getElementById('customCategoryInput').value.trim();
+        if (customName) {
+          category = customName;
+          if (!categories.includes(customName)) categories.push(customName);
+        } else {
+          category = '未分類';
+        }
+      }
+
+      const soldRaw = document.getElementById('itemSoldPrice').value.trim();
+      const shippingRaw = document.getElementById('itemShipping').value.trim();
+      const payload = {
+        id: id || ('item_' + Date.now()),
+        name: document.getElementById('itemName').value.trim(),
+        date: document.getElementById('itemDate').value,
+        category,
+        price: Number(document.getElementById('itemPrice').value) || 0,
+        qty: Math.max(1, Number(document.getElementById('itemQty').value) || 1),
+        soldPrice: soldRaw === '' ? '' : Number(soldRaw),
+        shipping: shippingRaw === '' ? 0 : Math.max(0, Number(shippingRaw) || 0),
+        status: document.getElementById('itemStatus').value,
+        condition: document.getElementById('itemCondition').value,
+        favorite: existing ? !!existing.favorite : false,
+        note: document.getElementById('itemNote').value.trim(),
+        image: tempImageData
+      };
+
+      if (id) {
+        const idx = items.findIndex(i => i.id === id);
+        if (idx !== -1) items[idx] = payload;
+      } else {
+        items.unshift(payload);
+      }
+
+      saveStorage();
+      closeItemModal();
+      renderAll();
+      showToast(id ? '已更新收藏' : '已新增收藏');
+    }
+
+    function openTitleModal() {
+      document.getElementById('inputMainTitle').value = settings.title;
+      document.getElementById('inputMainSubtitle').value = settings.subtitle;
+      const modal = document.getElementById('titleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTitleModal() {
+      const modal = document.getElementById('titleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTitles() {
+      settings.title = document.getElementById('inputMainTitle').value.trim() || 'Chien’s collection';
+      settings.subtitle = document.getElementById('inputMainSubtitle').value.trim() || '這裡是你的可愛玩具清單 ♡';
+      saveStorage();
+      renderTitles();
+      closeTitleModal();
+    }
+
+    function openCategoryModal() {
+      renderCategoryManagerList();
+      const modal = document.getElementById('categoryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCategoryModal() {
+      const modal = document.getElementById('categoryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCategoryManagerList() {
+      const el = document.getElementById('categoryManagerList');
+      if (categories.length === 0) {
+        el.innerHTML = `<div class="text-xs text-[#9aa0aa] text-center py-4">目前還沒有自訂分類</div>`;
+        return;
+      }
+      el.innerHTML = categories.map((cat, idx) => `
+        <div class="flex items-center gap-2 bg-white rounded-2xl p-2.5 border border-[#eaecef]">
+          <input type="text" value="${escapeHtml(cat)}" onchange="renameCategory(${idx}, this.value)" class="flex-1 text-xs font-medium text-[#3f434a] bg-transparent outline-none px-1" />
+          <button onclick="deleteCategory(${idx})" class="text-[11px] text-[#b85a5a] bg-[#f7ebeb] hover:bg-[#f0dada] rounded-full px-2.5 py-1 transition">刪除</button>
+        </div>
+      `).join('');
+    }
+
+    function addCategoryFromManager() {
+      const input = document.getElementById('newCategoryInput');
+      const name = input.value.trim();
+      if (!name) return;
+      if (!categories.includes(name)) {
+        categories.push(name);
+        saveStorage();
+        renderAll();
+        renderCategoryManagerList();
+      }
+      input.value = '';
+    }
+
+    function renameCategory(idx, newName) {
+      const clean = (newName || '').trim();
+      const oldName = categories[idx];
+      if (!clean || clean === oldName) {
+        renderCategoryManagerList();
+        return;
+      }
+      categories[idx] = clean;
+      items.forEach(item => {
+        if (item.category === oldName) item.category = clean;
+      });
+      if (currentCategory === oldName) currentCategory = clean;
+      saveStorage();
+      renderAll();
+      renderCategoryManagerList();
+    }
+
+    function deleteCategory(idx) {
+      const target = categories[idx];
+      if (!confirm(`確定要刪除分類「${target}」嗎？該分類下的收藏會改為「未分類」。`)) return;
+      categories.splice(idx, 1);
+      items.forEach(item => {
+        if (item.category === target) item.category = '未分類';
+      });
+      if (currentCategory === target) currentCategory = 'ALL';
+      saveStorage();
+      renderAll();
+      renderCategoryManagerList();
+    }
+
+    function exportBackup() {
+      const data = {
+        version: 12,
+        exportedAt: new Date().toISOString(),
+        settings,
+        categories,
+        items
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `chiens-collection-backup-${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出備份檔');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data.items)) throw new Error('格式不符');
+          if (!confirm(`確定要匯入備份檔嗎？這會覆蓋目前本機的 ${items.length} 筆收藏。`)) return;
+          items = data.items;
+          categories = Array.isArray(data.categories) ? data.categories : [];
+          if (data.settings) {
+            settings = { ...settings, ...data.settings };
+            if (settings.timeMode !== 'night') settings.timeMode = 'day';
+            if (!settings.collapsedMonths || typeof settings.collapsedMonths !== 'object') settings.collapsedMonths = {};
+          }
+          currentCategory = 'ALL';
+          saveStorage();
+          renderAll();
+          alert('備份匯入完成！');
+        } catch {
+          alert('備份檔格式不正確，請確認是否為本系統匯出的 JSON。');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openShortcutModal() {
+      const modal = document.getElementById('shortcutModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShortcutModal() {
+      const modal = document.getElementById('shortcutModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    ['itemModal', 'titleModal', 'categoryModal', 'shortcutModal', 'quickModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) {
+          if (id === 'itemModal') closeItemModal();
+          else if (id === 'quickModal') closeQuickModal();
+          else {
+            e.target.classList.add('hidden');
+            e.target.classList.remove('flex');
+          }
+        }
+      });
+    });
+
+    document.querySelectorAll('#itemForm input, #itemForm select').forEach(el => {
+      el.addEventListener('focus', () => {
+        setTimeout(() => {
+          el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }, 220);
+      });
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncModalViewport);
+      window.visualViewport.addEventListener('scroll', syncModalViewport);
+    }
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scrollTopBtn');
+      if (!btn) return;
+      btn.classList.toggle('is-hidden', window.scrollY < 260);
+    }, { passive: true });
+
+    setPreviewImage('');
+    setMainTab('all');
+  </script>
+</body>
+</html>
